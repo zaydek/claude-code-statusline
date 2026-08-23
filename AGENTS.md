@@ -5,9 +5,35 @@ this file.
 
 ## Read order
 
-1. `README.md` — what it shows, where each number comes from, and the **Limitations** section.
-   Read Limitations before claiming anything about platforms, accounts, or the usage endpoint.
-2. This file — layout, invariants, and how to change things safely.
+1. `README.md` — what it shows and how to install it. Kept deliberately short.
+2. This file — where each number comes from, layout, invariants, multi-account behavior, and how
+   to change things safely.
+
+## Where the numbers come from
+
+| Row | Source | Freshness |
+|---|---|---|
+| account + plan tier | global config (`~/.claude.json`, or under `CLAUDE_CONFIG_DIR`) | every tick |
+| agent + context | harness stdin | every tick |
+| Daily (5-hour window) | harness stdin `rate_limits.five_hour` | every tick |
+| Weekly (all models) | harness stdin `rate_limits.seven_day` | every tick |
+| Weekly (per model) | `GET /api/oauth/usage` → cache file | ≤ 2 min (`REFRESH_TTL_SECONDS`) |
+| Usage credits | `GET /api/oauth/usage` → cache file | ≤ 2 min |
+
+`STATUSLINE_NO_*` flags always beat `STATUSLINE_ENABLE_*`; the full list lives in `src/flags.ts`
+and nowhere else.
+
+## Multi-account behavior
+
+Built for logout/login several times a day. The stdin-fed rows are never cached and always
+describe the session's own account. The model-scoped rows come from a per-account cache file that
+stores the email inside it, re-checked on read — a mismatched file is refused, never displayed.
+Fresh under 2 minutes; stale up to 6 hours serves while a background refresh runs; older is
+discarded. Right after a switch the scoped rows are absent for one tick, by design. Old cache
+files (`.statusline-usage-*.json`) are never pruned; deleting them is safe.
+
+Untested: two concurrent sessions authenticated as different accounts. The global config is one
+file, so both would read the same `oauthAccount` for the account row.
 
 ## What is deployed
 
