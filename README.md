@@ -132,3 +132,7 @@ global, so both sessions would read the same `oauthAccount` for the account row 
 session's stdin still describes its own account. If you work that way, run
 `bun statusline.ts doctor` after switching and check that the reported account is the one you
 expect.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

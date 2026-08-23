@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Claude Code statusline: account, agent, and per-model usage limits including Fable",
+  "license": "MIT",
   "scripts": {
     "test": "bun test",
     "doctor": "bun statusline.ts doctor",
