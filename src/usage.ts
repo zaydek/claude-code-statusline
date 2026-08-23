@@ -9,13 +9,12 @@
 
 import { appendFileSync, closeSync, existsSync, openSync, readFileSync,
          renameSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
-import { CLAUDE_DIR, usageCachePath } from "./collect";
+import { claudeDir, usageCachePath } from "./collect";
 import type { ExtraUsage, ScopedLimit, UsageCache } from "./types";
 
 export const USAGE_URL = "https://api.anthropic.com/api/oauth/usage";
-const LOG_PATH = join(CLAUDE_DIR, "statusline-refresh.log");
+const logPath = () => join(claudeDir(), "statusline-refresh.log");
 const LOG_MAX_BYTES = 256 * 1024;
 const LOCK_STALE_SECONDS = 60;
 
@@ -23,8 +22,9 @@ const LOCK_STALE_SECONDS = 60;
  *  Every refresh outcome is logged so a silently missing row is explainable. */
 export function log(message: string): void {
   try {
-    if (existsSync(LOG_PATH) && statSync(LOG_PATH).size > LOG_MAX_BYTES) rmSync(LOG_PATH);
-    appendFileSync(LOG_PATH, `${new Date().toISOString()} ${message}\n`);
+    const path = logPath();
+    if (existsSync(path) && statSync(path).size > LOG_MAX_BYTES) rmSync(path);
+    appendFileSync(path, `${new Date().toISOString()} ${message}\n`);
   } catch { /* logging must never break the caller */ }
 }
 
@@ -50,7 +50,7 @@ export function readAccessToken(): string | null {
     const t = fromFile(override);
     if (t) return t;
   }
-  const credsFile = join(homedir(), ".claude", ".credentials.json");
+  const credsFile = join(claudeDir(), ".credentials.json");
   if (existsSync(credsFile)) {
     const t = fromFile(credsFile);
     if (t) return t;

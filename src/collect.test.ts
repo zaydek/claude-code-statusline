@@ -2,10 +2,13 @@ import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DISCARD_TTL_SECONDS, REFRESH_TTL_SECONDS, readAccount, readUsageCache,
-         resolveTimeZone, tierLabel, usageCachePath } from "./collect";
+import { DISCARD_TTL_SECONDS, REFRESH_TTL_SECONDS, claudeDir, globalConfigPath,
+         readAccount, readUsageCache, resolveTimeZone, tierLabel,
+         usageCachePath } from "./collect";
 import type { UsageCache } from "./types";
 
+// Every path in this file is scoped to a temp directory. A test must never
+// write into a real ~/.claude — that is what broke CI, where it does not exist.
 const dir = mkdtempSync(join(tmpdir(), "statusline-test-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -35,8 +38,19 @@ test("a logged-out or unreadable file yields no account rather than throwing", (
 });
 
 test("cache paths are per-account, so two logins never share a file", () => {
-  expect(usageCachePath("a@example.com")).not.toBe(usageCachePath("b@example.com"));
-  expect(usageCachePath("a+tag@example.com")).toMatch(/statusline-usage-a_tag_example\.com\.json$/);
+  expect(usageCachePath("a@example.com", dir)).not.toBe(usageCachePath("b@example.com", dir));
+  expect(usageCachePath("a+tag@example.com", dir))
+    .toMatch(/statusline-usage-a_tag_example\.com\.json$/);
+});
+
+test("CLAUDE_CONFIG_DIR relocates the config directory", () => {
+  expect(claudeDir({ CLAUDE_CONFIG_DIR: "/somewhere/else" })).toBe("/somewhere/else");
+  expect(claudeDir({})).toMatch(/\.claude$/);
+});
+
+test("the account file falls back to .claude.json beside the config dir", () => {
+  // No `.config.json` exists under a fresh temp dir, so resolution falls through.
+  expect(globalConfigPath({ CLAUDE_CONFIG_DIR: dir })).toBe(join(dir, ".claude.json"));
 });
 
 test("a cache written by a different account is refused, not displayed", () => {
@@ -45,35 +59,26 @@ test("a cache written by a different account is refused, not displayed", () => {
   const now = 1_800_000_000;
   const cache: UsageCache = { version: 1, email: "other@example.com", fetchedAt: now,
                               scoped: [], extraUsage: null };
-  const path = usageCachePath("mine@example.com");
-  writeFileSync(path, JSON.stringify(cache));
-  try {
-    expect(readUsageCache("mine@example.com", now).state).toBe("wrong-account");
-  } finally {
-    rmSync(path, { force: true });
-  }
+  writeFileSync(usageCachePath("mine@example.com", dir), JSON.stringify(cache));
+  expect(readUsageCache("mine@example.com", now, dir).state).toBe("wrong-account");
 });
 
 test("cache freshness has two thresholds: refresh, then discard", () => {
   const now = 1_800_000_000;
   const email = "ttl@example.com";
-  const path = usageCachePath(email);
-  const write = (fetchedAt: number) => writeFileSync(path, JSON.stringify(
+  const write = (fetchedAt: number) => writeFileSync(usageCachePath(email, dir), JSON.stringify(
     { version: 1, email, fetchedAt, scoped: [], extraUsage: null } satisfies UsageCache));
-  try {
-    write(now);
-    expect(readUsageCache(email, now)).toMatchObject({ state: "ok", stale: false });
-    write(now - REFRESH_TTL_SECONDS - 1);
-    expect(readUsageCache(email, now)).toMatchObject({ state: "ok", stale: true });
-    write(now - DISCARD_TTL_SECONDS - 1);
-    expect(readUsageCache(email, now).state).toBe("expired");
-  } finally {
-    rmSync(path, { force: true });
-  }
+
+  write(now);
+  expect(readUsageCache(email, now, dir)).toMatchObject({ state: "ok", stale: false });
+  write(now - REFRESH_TTL_SECONDS - 1);
+  expect(readUsageCache(email, now, dir)).toMatchObject({ state: "ok", stale: true });
+  write(now - DISCARD_TTL_SECONDS - 1);
+  expect(readUsageCache(email, now, dir).state).toBe("expired");
 });
 
 test("a missing cache reports missing, not a crash", () => {
-  expect(readUsageCache("nobody-has-this@example.com", 0).state).toBe("missing");
+  expect(readUsageCache("nobody-has-this@example.com", 0, dir).state).toBe("missing");
 });
 
 test("STATUSLINE_TZ overrides the machine zone", () => {

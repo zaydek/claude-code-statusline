@@ -7,7 +7,28 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { Account, GitEntry, GitFooter, UsageCache } from "./types";
 
-export const CLAUDE_DIR = join(homedir(), ".claude");
+/**
+ * Claude Code's config directory. `CLAUDE_CONFIG_DIR` relocates it wholesale,
+ * so honouring it is what makes this work for anyone who has set it — and it is
+ * what lets the tests point at a temp directory instead of writing into a real
+ * `~/.claude`.
+ */
+export function claudeDir(env: NodeJS.ProcessEnv = process.env): string {
+  return env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude");
+}
+
+/**
+ * The global config file that holds `oauthAccount`.
+ *
+ * Mirrors Claude Code's own resolution: `<configDir>/.config.json` when that
+ * exists, otherwise `.claude.json` beside the config dir — which is
+ * `$CLAUDE_CONFIG_DIR/.claude.json` when set and `~/.claude.json` when not.
+ */
+export function globalConfigPath(env: NodeJS.ProcessEnv = process.env): string {
+  const scoped = join(claudeDir(env), ".config.json");
+  if (existsSync(scoped)) return scoped;
+  return join(env.CLAUDE_CONFIG_DIR || homedir(), ".claude.json");
+}
 
 /** Older than this, the tick path kicks off a background refresh. */
 export const REFRESH_TTL_SECONDS = 120;
@@ -33,7 +54,7 @@ export function tierLabel(rateLimitTier: string, subscriptionType: string): stri
  * is live right now. This replaced shelling out to `claude auth status`, which
  * spawned the 325MB CLI on every tick and cost ~425ms.
  */
-export function readAccount(claudeJsonPath = join(homedir(), ".claude.json")): Account | null {
+export function readAccount(claudeJsonPath = globalConfigPath()): Account | null {
   try {
     const raw = JSON.parse(readFileSync(claudeJsonPath, "utf8"));
     const acct = raw?.oauthAccount;
@@ -53,9 +74,9 @@ export function readAccount(claudeJsonPath = join(homedir(), ".claude.json")): A
 
 /** Cache path for one account. Keyed by email so switching accounts can never
  *  render one account's numbers under another's name. */
-export function usageCachePath(email: string): string {
+export function usageCachePath(email: string, dir = claudeDir()): string {
   const safe = email.replace(/[^A-Za-z0-9._-]/g, "_");
-  return join(CLAUDE_DIR, `.statusline-usage-${safe}.json`);
+  return join(dir, `.statusline-usage-${safe}.json`);
 }
 
 export type CacheRead =
@@ -72,8 +93,8 @@ export type CacheRead =
  * that keeps account A's Fable percentage from appearing under account B's name
  * after a logout/login cycle.
  */
-export function readUsageCache(email: string, now: number): CacheRead {
-  const path = usageCachePath(email);
+export function readUsageCache(email: string, now: number, dir = claudeDir()): CacheRead {
+  const path = usageCachePath(email, dir);
   if (!existsSync(path)) return { state: "missing" };
   try {
     const cache = JSON.parse(readFileSync(path, "utf8")) as UsageCache;

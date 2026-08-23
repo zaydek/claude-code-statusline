@@ -3,8 +3,8 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { CLAUDE_DIR, REFRESH_TTL_SECONDS, collectGitFooter, readAccount,
-         readUsageCache, resolveTimeZone, usageCachePath } from "./collect";
+import { REFRESH_TTL_SECONDS, claudeDir, collectGitFooter, globalConfigPath,
+         readAccount, readUsageCache, resolveTimeZone, usageCachePath } from "./collect";
 import { creditsRowEnabled, gitFooterEnabled, refreshEnabled, usageRowsEnabled } from "./flags";
 import { render } from "./render";
 import type { Input, Options } from "./types";
@@ -96,6 +96,8 @@ export function doctorCmd(): number {
     `platform          ${process.platform}`,
     `bun               ${Bun.version}`,
     `entry             ${Bun.main}`,
+    `config dir        ${claudeDir()}`,
+    `account file      ${globalConfigPath()}`,
     `time zone         ${resolveTimeZone()}`,
     `account           ${account ? `${account.email} (${account.tier})` : "NONE — not logged in"}`,
     `access token      ${readAccessToken() ? "found" : "NOT FOUND"}`,
@@ -140,8 +142,9 @@ exec {BUN} {ENTRY} render
 
 /** Writes the wrapper Claude Code executes and points settings.json at it. */
 export function installCmd(): number {
-  mkdirSync(CLAUDE_DIR, { recursive: true });
-  const target = join(CLAUDE_DIR, "statusline-command.sh");
+  const dir = claudeDir();
+  mkdirSync(dir, { recursive: true });
+  const target = join(dir, "statusline-command.sh");
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
 
   if (existsSync(target)) {
@@ -153,7 +156,7 @@ export function installCmd(): number {
   writeFileSync(target, content, { mode: 0o755 });
   process.stdout.write(`installed  ${target}\n`);
 
-  const settingsPath = join(CLAUDE_DIR, "settings.json");
+  const settingsPath = join(dir, "settings.json");
   try {
     const settings = JSON.parse(readFileSync(settingsPath, "utf8"));
     const want = `bash ${target}`;
