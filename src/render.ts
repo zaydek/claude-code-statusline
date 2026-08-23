@@ -4,7 +4,7 @@
 //
 // Layout — one concern per row:
 //
-//   operator@example.com (5x)          who + plan tier
+//   claude@example.com (5x)          who + plan tier
 //   Opus 5 1M (high effort)  · ⣿⣿ 8%           the agent + its context window
 //   Daily                    · ⣿⣿ 43% (...)    the 5-hour session window
 //   Weekly (all models)      · ⣿⣿ 35% (...)    the 7-day window, unscoped

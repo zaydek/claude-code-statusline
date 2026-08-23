@@ -1,0 +1,22 @@
+{
+  "model": {
+    "display_name": "Sonnet 5"
+  },
+  "effort": {
+    "level": "medium"
+  },
+  "context_window": {
+    "context_window_size": 500000,
+    "used_percentage": 61.0
+  },
+  "rate_limits": {
+    "five_hour": {
+      "used_percentage": 68.0,
+      "resets_at": 1787531700
+    },
+    "seven_day": {
+      "used_percentage": 57.0,
+      "resets_at": 1787976000
+    }
+  }
+}

@@ -1,0 +1,5 @@
+claude@example.com (5x)
+Opus 5 1M (high effort) · ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿ 34%
+Daily                   · ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿ 58% (resets Aug 26 Wed 4:55 PM; 2 hours 15 minutes)
+Weekly (all models)     · ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿ 46% (resets Aug 28 Fri 9:00 PM; 2 days 6 hours)
+Weekly (Fable)          · ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿ 52% (resets Aug 28 Fri 9:00 PM; 2 days 6 hours)

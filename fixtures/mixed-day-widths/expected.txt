@@ -1,4 +1,4 @@
-operator@example.com (5x)
+claude@example.com (5x)
 Opus 5 1M (high effort) · ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿  8%
 Daily                   · ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿ 43% (resets Sep 5 Sat 9:05 AM; 12 days 17 hours)
 Weekly (all models)     · ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿ 35% (resets Sep 11 Fri 7:30 PM; 19 days 4 hours)

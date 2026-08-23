@@ -1,0 +1,22 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Tests — units, golden fixtures, invariants, seeded fuzz
+        run: bun test
+      - name: Types
+        run: bunx tsc --noEmit
+      - name: Generated images are up to date with the renderer
+        run: |
+          bun run screenshot
+          git diff --exit-code -- docs/

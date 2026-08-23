@@ -8,9 +8,9 @@
   "scripts": {
     "test": "bun test",
     "doctor": "bun statusline.ts doctor",
-    "install-statusline": "bun statusline.ts install",
-    "preview": "bun run scripts/preview.ts",
-    "bless": "bun run scripts/bless.ts"
+    "preview": "bun run tools/preview.ts",
+    "bless": "bun run tools/bless.ts",
+    "screenshot": "bun run tools/screenshot.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",

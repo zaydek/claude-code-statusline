@@ -1,0 +1,5 @@
+claude@example.com (5x)
+Sonnet 5 500K (medium effort) · ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿ 61%
+Daily                         · ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿ 68% (resets Aug 23 Sun 5:35 PM; 2 hours 15 minutes)
+Weekly (all models)           · ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿ 57% (resets Aug 28 Fri 9:00 PM; 5 days 5 hours)
+Weekly (Fable)                · ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿ 72% (resets Aug 28 Fri 9:00 PM; 5 days 5 hours)

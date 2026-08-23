@@ -34,7 +34,9 @@ src/
   cli.ts         command dispatch and the live tick
 statusline.ts    entry point
 fixtures/        golden corpus: input.json + options.json + expected.txt
-scripts/         preview.ts (look), bless.ts (regenerate goldens)
+tools/           preview.ts (look), bless.ts (regenerate goldens),
+                 screenshot.ts (regenerate the README images)
+docs/            generated SVGs — never hand-edit; run `bun run screenshot`
 ```
 
 ## The one architectural rule
@@ -87,6 +89,20 @@ bun test                 # 70 tests must pass
 ```
 
 Never bless without previewing. The golden files exist to make an unintended change loud.
+
+## README images
+
+`bun run screenshot` regenerates `docs/`. Both images come from the same pure renderer the tick
+path uses, so they cannot drift from reality — CI fails if `docs/` is stale.
+
+GitHub's markdown sanitizer strips style attributes, so colored HTML cannot work in a README. SVG
+referenced as an image can, which is why the images are SVG rather than a block of markup. The
+animated one uses SMIL with `calcMode="discrete"`; browsers run SMIL inside `<img>`, so it plays
+with no JavaScript and no external assets.
+
+Runs are pinned to their column with an explicit `x`. Only bar runs get a `textLength`, because
+the braille glyph's advance width varies between fonts; forcing a length on text runs makes the
+renderer stretch the letterforms.
 
 ## Adding a row
 

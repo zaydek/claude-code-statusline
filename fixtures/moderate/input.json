@@ -1,0 +1,22 @@
+{
+  "model": {
+    "display_name": "Opus 5 (1M context)"
+  },
+  "effort": {
+    "level": "high"
+  },
+  "context_window": {
+    "context_window_size": 1000000,
+    "used_percentage": 34.0
+  },
+  "rate_limits": {
+    "five_hour": {
+      "used_percentage": 58.0,
+      "resets_at": 1787788500
+    },
+    "seven_day": {
+      "used_percentage": 46.0,
+      "resets_at": 1787976000
+    }
+  }
+}

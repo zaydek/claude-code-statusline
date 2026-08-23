@@ -20,7 +20,7 @@ const input: Input = {
 
 const opts = (over: Partial<Options> = {}): Options => ({
   now: NOW, timeZone: TZ,
-  account: { email: "operator@example.com", tier: "5x" },
+  account: { email: "claude@example.com", tier: "5x" },
   scoped: [], extraUsage: null, gitFooter: null,
   ...over,
 });
