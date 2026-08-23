@@ -1,0 +1,12 @@
+{
+  "model": {
+    "display_name": "Opus 5 (1M context)"
+  },
+  "context_window": {
+    "context_window_size": 1000000,
+    "used_percentage": 8.0
+  },
+  "effort": {
+    "level": "high"
+  }
+}

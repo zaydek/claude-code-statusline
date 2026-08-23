@@ -1,0 +1,17 @@
+{
+  "now": 1787523600,
+  "timeZone": "America/Los_Angeles",
+  "account": {
+    "email": "operator@example.com",
+    "tier": "5x"
+  },
+  "scoped": [
+    {
+      "displayName": "Fable",
+      "percent": 33.0,
+      "resetsAt": 1789180200
+    }
+  ],
+  "extraUsage": null,
+  "gitFooter": null
+}

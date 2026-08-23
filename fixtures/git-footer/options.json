@@ -1,0 +1,39 @@
+{
+  "now": 1787523600,
+  "timeZone": "America/Los_Angeles",
+  "account": {
+    "email": "operator@example.com",
+    "tier": "5x"
+  },
+  "scoped": [],
+  "extraUsage": null,
+  "gitFooter": {
+    "totalFiles": 1528,
+    "entries": [
+      {
+        "status": "M",
+        "path": "src/render.ts"
+      },
+      {
+        "status": "A",
+        "path": "src/usage.ts"
+      },
+      {
+        "status": "D",
+        "path": "archive/old.ts"
+      },
+      {
+        "status": "R",
+        "path": "src/old.ts \u2192 src/new.ts"
+      },
+      {
+        "status": "M",
+        "path": "README.md"
+      },
+      {
+        "status": "M",
+        "path": "not-shown.ts"
+      }
+    ]
+  }
+}

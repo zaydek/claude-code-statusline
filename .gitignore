@@ -1,0 +1,5 @@
+node_modules/
+*.log
+.DS_Store
+# Received output from a failing fixture comparison — regenerate, never commit.
+fixtures/*/received.txt
